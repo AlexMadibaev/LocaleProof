@@ -17,3 +17,20 @@ test("rank actual candidate fonts and handle invalid data",async()=>{
  const result=await rankFonts([{filename:"Latin",buffer:font},{filename:"Complete",buffer:m.buffer.slice(m.byteOffset,m.byteOffset+m.byteLength)},{filename:"Broken",buffer:new ArrayBuffer(3)}],["en","tg"]);
  assert.equal(result.full_matches,1);assert.equal(result.fonts[0].filename,"Complete");assert.equal(result.fonts[0].coverage,100);assert(result.fonts[2].error);
 });
+
+test("placeholder delimiters are preserved in EN→TG translations",()=>{
+  for(const [source,translated,expected] of [
+    ["Hello, {name}!","Салом, {name}!",true],
+    ["Hello, {name}!","Салом, {{name}}!",false],
+    ["Hello, {name}!","Салом, ${name}!",false],
+    ["Hello, {{name}}!","Салом, {name}!",false],
+    ["Hello, ${name}!","Салом, {{name}}!",false],
+    ["Hello, {{ name }}!","Салом, {{name}}!",true],
+    ["Hello, ${ name }!","Салом, ${name}!",true],
+    ["Hello, {name} {name}!","Салом, {name}!",false],
+    ["Hello, {first} {last}!","Салом, {last} {first}!",true],
+    ["Hello, %2$s!","Салом, %2$d!",false]
+  ]) assert.equal(localeReport({welcome:source},{welcome:translated}).pass,expected,source+" → "+translated);
+  const issue=localeReport({welcome:"Hello, {name}!"},{welcome:"Салом, {{name}}!"}).issues[0];
+  assert.deepEqual(issue.missing,{"{name}":1});assert.deepEqual(issue.extra,{"{{name}}":1});
+});

@@ -18,3 +18,9 @@
 ## v0.2.0 public MVP checks
 - Added rank command and browser comparison against real candidate files, with synthetic demonstration fixtures. 19 Python and 9 JS tests passed.
 - Public site contains only original code, synthetic fonts, source archive and docs; no client assets or credentials.
+
+## v0.2.2 placeholder syntax fix
+- Reproduced v0.2.1 false passes when {name} was changed into {{name}} or ${name}.
+- Python and JavaScript now preserve delimiter types and occurrence counts, while accepting whitespace within an otherwise identical supported placeholder.
+- 20 Python tests and 10 JavaScript tests passed locally. The CLI returned exit 1 for the incorrect EN→TG fixture and exit 0 for the corrected fixture.
+- Scope remains basic placeholder consistency, not full ICU or templating-language validation.

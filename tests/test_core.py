@@ -42,8 +42,28 @@ class Core(unittest.TestCase):
         r=locale_report({"a":"Same exact string"},{"a":"Same exact string"});self.assertTrue(r["pass"]);self.assertEqual(r["warnings"],1)
     def test_empty(self): self.assertFalse(locale_report({"a":"hello"},{"a":" "})["pass"])
     def test_placeholders(self):
-        self.assertEqual(placeholders("Hi {{name}} {name} ${name} %2$s %%"),{"name":3,"%2$s":1})
+        self.assertEqual(placeholders("Hi {{name}} {name} ${name} %2$s %%"),{"{{name}}":1,"{name}":1,"${name}":1,"%2$s":1})
         self.assertTrue(locale_report({"x":"Hello {name}"},{"x":"Привет {name}"})["pass"])
+    def test_placeholder_delimiters(self):
+        cases = [
+            ("Hello, {name}!", "Салом, {name}!", True),
+            ("Hello, {name}!", "Салом, {{name}}!", False),
+            ("Hello, {name}!", "Салом, ${name}!", False),
+            ("Hello, {{name}}!", "Салом, {name}!", False),
+            ("Hello, ${name}!", "Салом, {{name}}!", False),
+            ("Hello, {{ name }}!", "Салом, {{name}}!", True),
+            ("Hello, ${ name }!", "Салом, ${name}!", True),
+            ("Hello, {name} {name}!", "Салом, {name}!", False),
+            ("Hello, {first} {last}!", "Салом, {last} {first}!", True),
+            ("Hello, %2$s!", "Салом, %2$d!", False),
+        ]
+        for source, translated, expected in cases:
+            with self.subTest(source=source, translated=translated):
+                result = locale_report({"welcome":source},{"welcome":translated})
+                self.assertEqual(expected,result["pass"])
+        result = locale_report({"welcome":"Hello, {name}!"},{"welcome":"Салом, {{name}}!"})
+        self.assertEqual(result["issues"][0]["missing"],{"{name}":1})
+        self.assertEqual(result["issues"][0]["extra"],{"{{name}}":1})
     def test_font_rank(self):
         r=rank_fonts([("Latin",build_font("Aa")),("Complete",build_font("AaӢ")),("Invalid",b"bad")],locales=[],sample="AaӢ")
         self.assertEqual([v["filename"] for v in r["fonts"]],["Complete","Latin","Invalid"])

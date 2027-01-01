@@ -62,7 +62,7 @@ export async function fontReport(buf,filename,locales,sample=""){
 const type=v=>v===null?"null":Array.isArray(v)?"array":typeof v;
 const path=p=>p.length?"/"+p.map(x=>String(x).replaceAll("~","~0").replaceAll("/","~1")).join("/"):"";
 const tokens=/\{\{\s*([\p{L}\p{N}_.-]+)\s*\}\}|\$\{\s*([\p{L}\p{N}_.-]+)\s*\}|(?<![\{$])\{\s*([\p{L}\p{N}_.-]+)\s*\}(?!\})|(?<!%)%(?:\d+\$)?[sdif]/gu;
-function counts(s){const x=new Map;for(const m of s.matchAll(tokens)){const k=m[0].startsWith("%")?m[0]:m[1]||m[2]||m[3];x.set(k,(x.get(k)||0)+1)}return x}
+function counts(s){const x=new Map;for(const m of s.matchAll(tokens)){const k=m[1]!==undefined?"{{"+m[1]+"}}":m[2]!==undefined?"${"+m[2]+"}":m[3]!==undefined?"{"+m[3]+"}":m[0];x.set(k,(x.get(k)||0)+1)}return x}
 function subtract(a,b){return Object.fromEntries([...a].filter(([k,v])=>v>(b.get(k)||0)).map(([k,v])=>[k,v-(b.get(k)||0)]))}
 export function localeReport(a,b){
  const issues=[];let compared=0;

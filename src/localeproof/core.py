@@ -80,7 +80,19 @@ def type_name(x: Any) -> str:
 # Capture common placeholder conventions. ICU complex grammar is deliberately out of scope.
 TOKENS = re.compile(r"\{\{\s*([\w.-]+)\s*\}\}|\$\{\s*([\w.-]+)\s*\}|(?<![\{$])\{\s*([\w.-]+)\s*\}(?!\})|(?<!%)%(?:\d+\$)?[sdif]")
 def placeholders(s: str) -> Counter:
-    return Counter(m.group(0) if m.group(0).startswith("%") else next(g for g in m.groups() if g is not None) for m in TOKENS.finditer(s))
+    result = Counter()
+    for match in TOKENS.finditer(s):
+        double, dollar, single = match.groups()
+        if double is not None:
+            key = "{{" + double + "}}"
+        elif dollar is not None:
+            key = "${" + dollar + "}"
+        elif single is not None:
+            key = "{" + single + "}"
+        else:
+            key = match.group(0)
+        result[key] += 1
+    return result
 
 def locale_report(reference: Any, translation: Any) -> dict:
     issues=[]

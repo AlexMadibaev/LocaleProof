@@ -15,3 +15,8 @@
 - Reusable GitHub Actions localization check with strict mode.
 - Package build and validation workflow, installation metadata.
 - Actual browser screenshots, demo GIF, issue templates and clearer onboarding.
+
+## 0.2.2
+- Fix false passes when named variables switch between single, double and dollar braces.
+- Preserve syntax in missing/extra reports, while ignoring supported whitespace.
+- Add matching English–Tajik regression fixtures, tests and Action checks.

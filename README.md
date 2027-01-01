@@ -21,7 +21,7 @@ An offline-first, open-source preflight kit for multilingual websites and design
 Python 3.10+ on Windows, macOS or Linux. Install the latest public release from GitHub:
 
 ```sh
-python -m pip install git+https://github.com/AlexMadibaev/LocaleProof.git@v0.2.1
+python -m pip install git+https://github.com/AlexMadibaev/LocaleProof.git@v0.2.2
 localeproof --version
 ```
 
@@ -47,7 +47,7 @@ localeproof rank First.ttf Second.ttf --locales tg ru --json
 
 The font check reads Unicode cmap metadata using fontTools (including WOFF2 when Brotli is installed). It reports each missing code point. The initial profiles: English, Russian, Tajik, Kazakh Cyrillic, Uzbek Latin. Alphabet profiles are not complete orthography, glyph shaping, or visual-quality certification. Use exact sample text to validate punctuation or special characters.
 
-Translation check detects missing/extra keys, type changes, empty strings, common placeholders and potentially untranslated equal values. Nested objects and arrays are supported. Extra keys and identical text are warnings; `--strict` fails on warnings. Full ICU MessageFormat parsing is not included.
+Translation check detects missing/extra keys, type changes, empty strings, common placeholders and potentially untranslated equal values. Nested objects and arrays are supported. Extra keys and identical text are warnings; `--strict` fails on warnings. Delimiter types such as `{name}`, `{{name}}` and `${name}` are distinguished; a changed delimiter is reported as a placeholder mismatch. Full ICU MessageFormat parsing is not included.
 
 ### Optional website audit
 
@@ -61,7 +61,7 @@ The actual page is loaded read-only in fresh isolated browser contexts. The heur
 
 ### CI integration
 
-Run checks on every pull request. The reusable action is available from the v0.2.1 release; pin its reviewed commit for extra supply-chain assurance.
+Run checks on every pull request. The reusable action is available from the v0.2.2 release; pin its reviewed commit for extra supply-chain assurance.
 
 ```yaml
 name: Localization check
@@ -73,7 +73,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: AlexMadibaev/LocaleProof@v0.2.1
+      - uses: AlexMadibaev/LocaleProof@v0.2.2
         with:
           reference: locales/en.json
           translation: locales/tg.json
@@ -101,6 +101,6 @@ Synthetic fonts and JSON fixtures are generated for tests; no client files, API 
 
 Contributions welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). MIT license.
 
-## Browser-only web app (v0.2.0)
+## Browser-only web app (v0.2.2)
 
-The `browser/` directory contains a standalone static version of the dashboard. It runs the TTF/OTF/WOFF cmap checks and translation comparison directly on the visitor's device (no backend and no file uploads). WOFF2 and website overflow are provided by the Python CLI. Serve this folder with a static HTTP server rather than opening its module scripts as local files. Run `node --test browser/test.mjs` for nine JS tests. The Compare fonts tab ranks actual caller-provided fonts by coverage. A synthetic demonstration font is included, not a customer asset.
+The `browser/` directory contains a standalone static version of the dashboard. It runs the TTF/OTF/WOFF cmap checks and translation comparison directly on the visitor's device (no backend and no file uploads). WOFF2 and website overflow are provided by the Python CLI. Serve this folder with a static HTTP server rather than opening its module scripts as local files. Run `node --test browser/test.mjs` for ten JS tests. The Compare fonts tab ranks actual caller-provided fonts by coverage. A synthetic demonstration font is included, not a customer asset.

@@ -33,6 +33,21 @@ jobs:
           reference: examples/locales/en.json
           translation: examples/locales/tg.json
           strict: 'true'
+      - id: incorrect-placeholder
+        uses: ./
+        continue-on-error: true
+        with:
+          reference: examples/placeholder-syntax/en.json
+          translation: examples/placeholder-syntax/tg-broken.json
+          strict: 'true'
+      - name: Reject a changed delimiter
+        if: steps.incorrect-placeholder.outcome != 'failure'
+        run: exit 1
+      - uses: ./
+        with:
+          reference: examples/placeholder-syntax/en.json
+          translation: examples/placeholder-syntax/tg.json
+          strict: 'true'
   package:
     runs-on: ubuntu-latest
     steps:

@@ -24,3 +24,8 @@
 - Python and JavaScript now preserve delimiter types and occurrence counts, while accepting whitespace within an otherwise identical supported placeholder.
 - 20 Python tests and 10 JavaScript tests passed locally. The CLI returned exit 1 for the incorrect EN→TG fixture and exit 0 for the corrected fixture.
 - Scope remains basic placeholder consistency, not full ICU or templating-language validation.
+
+## v0.3.0 release checks
+- Exact unmodified Google Fonts binaries verified by upstream blob SHA. Fira Sans 70/70, Unbounded 58/70 Tajik characters including the six missing pairs. Original OFL notices are included; the project MIT license does not cover those fonts.
+- 21 Python and 12 JavaScript tests passed, including the real font files and allowlisted public demo IDs. CLI exit codes: 1 (Unbounded), 0 (Fira Sans).
+- Public demo links contain only fixed scenario identifiers, not user-provided paths, font data, or translation content.

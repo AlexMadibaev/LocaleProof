@@ -43,3 +43,11 @@ localeproof website https://example.com --widths 390 768 1440
 Подключите проверку JSON-переводов в CI. Пример и параметры — в [английском README](README.md#ci-integration).
 
 [Посмотреть демонстрацию](https://localeproof-mgs-preview.alexandr-madibaev.chatgpt.site/) · [Сообщить об ошибке](https://github.com/AlexMadibaev/LocaleProof/issues/new/choose).
+
+## Реальный пример: таджикские символы
+
+[Сравнить Unbounded и Fira Sans](https://localeproof-mgs-preview.alexandr-madibaev.chatgpt.site/?demo=tajik). Проверены исходные шрифты из Google Fonts: Fira Sans покрывает 70 из 70 букв таджикского алфавита, Unbounded — 58 из 70. Результат относится только к этим файлам. [Источники и лицензии](browser/fonts/SOURCES.md).
+
+[Проверить ошибку переменной в переводе](https://localeproof-mgs-preview.alexandr-madibaev.chatgpt.site/?demo=translations).
+
+Новый отдельный GitHub Action для проверки шрифтов: `AlexMadibaev/LocaleProof/actions/font@v0.3.0`. Пример настройки в английском README.

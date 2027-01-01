@@ -1,0 +1,6 @@
+include README.ru.md CHANGELOG.md CONTRIBUTING.md SECURITY.md VERIFICATION.md
+recursive-include browser *.mjs *.js *.html *.css *.ttf *.txt *.md
+recursive-include examples *.json
+recursive-include docs/media *.png *.jpg *.gif *.svg
+recursive-include actions *.yml
+include action.yml

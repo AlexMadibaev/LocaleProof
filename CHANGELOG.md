@@ -20,3 +20,9 @@
 - Fix false passes when named variables switch between single, double and dollar braces.
 - Preserve syntax in missing/extra reports, while ignoring supported whitespace.
 - Add matching English–Tajik regression fixtures, tests and Action checks.
+
+## 0.3.0
+- Add reproducible real Tajik font comparison with unmodified original OFL font files and licenses.
+- Add public share links for named demos; user files and text are never encoded in links.
+- Show exact missing glyphs in ranking report.
+- Add reusable font coverage GitHub Action and regression tests against both real fonts.

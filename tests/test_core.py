@@ -68,5 +68,13 @@ class Core(unittest.TestCase):
         r=rank_fonts([("Latin",build_font("Aa")),("Complete",build_font("AaӢ")),("Invalid",b"bad")],locales=[],sample="AaӢ")
         self.assertEqual([v["filename"] for v in r["fonts"]],["Complete","Latin","Invalid"])
         self.assertEqual(r["full_matches"],1);self.assertTrue(r["pass"])
+    def test_upstream_tajik_fonts(self):
+        from pathlib import Path
+        root=Path(__file__).resolve().parents[1]/"browser"/"fonts"
+        rows=rank_fonts([(p.name,p.read_bytes()) for p in (root/"unbounded.ttf",root/"fira-sans-regular.ttf")],locales=["tg"],sample="Ғғ Ӣӣ Ққ Ӯӯ Ҳҳ Ҷҷ")["fonts"]
+        self.assertEqual(rows[0]["filename"],"fira-sans-regular.ttf")
+        self.assertEqual(rows[0]["coverage"],100.0)
+        self.assertEqual(rows[1]["coverage"],82.86)
+        self.assertEqual({m["char"] for m in rows[1]["missing"]},set("ҒғӢӣҚқӮӯҲҳҶҷ"))
     def test_duplicate_keys(self):
         with self.assertRaises(ValueError): parse_json('{"x":1,"x":2}')

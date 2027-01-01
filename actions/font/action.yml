@@ -1,0 +1,37 @@
+name: LocaleProof font coverage
+description: Fail CI when a typeface lacks required Unicode code points.
+branding:
+  icon: type
+  color: green
+inputs:
+  font:
+    description: Font file path, relative to the checked-out repository
+    required: true
+  locales:
+    description: Space-separated language profiles (tg ru en kk uz)
+    default: tg
+  sample:
+    description: Additional exact text to check against the font
+    default: ''
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - name: Install LocaleProof
+      shell: bash
+      run: python -m pip install "$GITHUB_ACTION_PATH/../.."
+    - name: Verify font coverage
+      shell: bash
+      env:
+        LP_FONT: ${{ inputs.font }}
+        LP_LOCALES: ${{ inputs.locales }}
+        LP_SAMPLE: ${{ inputs.sample }}
+      run: |
+        read -r -a locales <<< "$LP_LOCALES"
+        if [ "${#locales[@]}" -eq 0 ]; then echo "At least one language profile is required" >&2; exit 2; fi
+        for lang in "${locales[@]}"; do
+          case "$lang" in tg|ru|en|kk|uz) ;; *) echo "Unknown language profile" >&2; exit 2 ;; esac
+        done
+        localeproof font --locales "${locales[@]}" --text="$LP_SAMPLE" --json -- "$LP_FONT"

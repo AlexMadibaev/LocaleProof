@@ -10,7 +10,11 @@ An offline-first, open-source preflight kit for multilingual websites and design
 
 ![Actual LocaleProof demo: font coverage, font comparison, and translation checks](docs/media/demo.gif)
 
-**Why?** A font that supports Russian can still lack Tajik characters such as Ғғ, Ӣӣ, Ққ, Ӯӯ, Ҳҳ and Ҷҷ. Catch this before exporting a layout or releasing a website. The demo uses synthetic fonts, not third-party customer materials.
+**Why?** A font that supports Russian can still lack Tajik characters such as Ғғ, Ӣӣ, Ққ, Ӯӯ, Ҳҳ and Ҷҷ. Catch this before exporting a layout or releasing a website. The default demo uses synthetic fonts, and the optional real case uses original OFL 1.1 Google Fonts (licenses included), never customer materials.
+
+[![Real font coverage results for Tajik](docs/media/tajik-case.png)](https://localeproof-mgs-preview.alexandr-madibaev.chatgpt.site/?demo=tajik)
+
+**Try a real Tajik case:** [Unbounded vs. Fira Sans](https://localeproof-mgs-preview.alexandr-madibaev.chatgpt.site/?demo=tajik) · [broken variable](https://localeproof-mgs-preview.alexandr-madibaev.chatgpt.site/?demo=translations) · [fixed variable](https://localeproof-mgs-preview.alexandr-madibaev.chatgpt.site/?demo=translations-fixed). Against the exact original files, Fira Sans covers 70/70 Tajik alphabet characters, while Unbounded covers 58/70. The comparison reports the missing twelve characters. [Font sources and OFL licenses](browser/fonts/SOURCES.md). Public demo links never include user files or pasted content.
 
 [Font coverage](docs/media/font-coverage.jpg) · [Font comparison](docs/media/compare-fonts.jpg) · [Translation check](docs/media/translations.jpg)
 
@@ -21,7 +25,7 @@ An offline-first, open-source preflight kit for multilingual websites and design
 Python 3.10+ on Windows, macOS or Linux. Install the latest public release from GitHub:
 
 ```sh
-python -m pip install git+https://github.com/AlexMadibaev/LocaleProof.git@v0.2.2
+python -m pip install git+https://github.com/AlexMadibaev/LocaleProof.git@v0.3.0
 localeproof --version
 ```
 
@@ -61,7 +65,7 @@ The actual page is loaded read-only in fresh isolated browser contexts. The heur
 
 ### CI integration
 
-Run checks on every pull request. The reusable action is available from the v0.2.2 release; pin its reviewed commit for extra supply-chain assurance.
+Run checks on every pull request. The reusable action is available from the v0.3.0 release; pin its reviewed commit for extra supply-chain assurance.
 
 ```yaml
 name: Localization check
@@ -73,11 +77,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: AlexMadibaev/LocaleProof@v0.2.2
+      - uses: AlexMadibaev/LocaleProof@v0.3.0
         with:
           reference: locales/en.json
           translation: locales/tg.json
           strict: 'true'
+```
+
+Add font coverage as a separate CI gate:
+```yaml
+- uses: AlexMadibaev/LocaleProof/actions/font@v0.3.0
+  with:
+    font: assets/fonts/Brand.ttf
+    locales: tg kk
+    sample: Ғғ Ӣӣ Ққ Ӯӯ Ҳҳ Ҷҷ
 ```
 
 Or install the released Python CLI and run it directly.
@@ -90,7 +103,7 @@ Exit codes: 0 = pass; 1 = findings; 2 = invalid input or tool problem.
 python -m unittest discover -s tests -v
 ```
 
-Synthetic fonts and JSON fixtures are generated for tests; no client files, API keys, bundled proprietary fonts, or analytics are included.
+Synthetic fixtures and two original SIL OFL fonts are used in tests. No client files, API keys, proprietary fonts or analytics are included.
 
 ## Roadmap
 
@@ -101,6 +114,6 @@ Synthetic fonts and JSON fixtures are generated for tests; no client files, API 
 
 Contributions welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). MIT license.
 
-## Browser-only web app (v0.2.2)
+## Browser-only web app (v0.3.0)
 
-The `browser/` directory contains a standalone static version of the dashboard. It runs the TTF/OTF/WOFF cmap checks and translation comparison directly on the visitor's device (no backend and no file uploads). WOFF2 and website overflow are provided by the Python CLI. Serve this folder with a static HTTP server rather than opening its module scripts as local files. Run `node --test browser/test.mjs` for ten JS tests. The Compare fonts tab ranks actual caller-provided fonts by coverage. A synthetic demonstration font is included, not a customer asset.
+The `browser/` directory contains a standalone static version of the dashboard. It runs the TTF/OTF/WOFF cmap checks and translation comparison directly on the visitor's device (no backend and no file uploads). WOFF2 and website overflow are provided by the Python CLI. Serve this folder with a static HTTP server rather than opening its module scripts as local files. Run `node --test browser/test.mjs` for twelve JS tests. The Compare fonts tab ranks actual caller-provided fonts by coverage. Synthetic demonstration fonts and original OFL samples are included, never customer assets.

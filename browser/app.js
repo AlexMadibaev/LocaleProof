@@ -1,8 +1,9 @@
-import {fontReport, localeReport, parseStrict, rankFonts} from "./core.mjs";
+import {fontReport, localeReport, parseStrict, rankFonts, demoScenario} from "./core.mjs";
 const $=id=>document.getElementById(id);
 let demoSelected=false;
 const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el};
-document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(t=>{const active=t===b;t.classList.toggle("active",active);t.setAttribute("aria-pressed",String(active));$(t.dataset.panel).hidden=!active})}));
+function selectPanel(panel){document.querySelectorAll(".tab").forEach(t=>{const active=t.dataset.panel===panel;t.classList.toggle("active",active);t.setAttribute("aria-pressed",String(active));$(t.dataset.panel).hidden=!active})}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>selectPanel(b.dataset.panel)));
 $("font-file").addEventListener("change",()=>{demoSelected=false;$("font-filename").textContent=$("font-file").files[0]?.name||"Choose a font file"});
 for(const [file,text] of [["reference-file","reference"],["translation-file","translation"]]){$(file).addEventListener("change",async()=>{const f=$(file).files[0];if(f){if(f.size>2*1024*1024){error($("locale-result"),"File exceeds 2 MiB");return;}$(text).value=await f.text()}})}
 const head=(box,title,status,cls)=>{box.replaceChildren();const h=make("div","result-head");h.append(make("p","eyebrow",title),make("span","badge "+cls,status));box.append(h)}
@@ -32,14 +33,38 @@ $("locale-demo").addEventListener("click",()=>{$("reference").value=JSON.stringi
 
 $("font-demo").addEventListener("click",()=>{demoSelected=true;$("font-file").value="";$("font-filename").textContent="Synthetic demo (Latin only)";document.querySelectorAll("#fonts .chips input").forEach(x=>x.checked=["en","tg"].includes(x.value));$("sample").value="Ғғ Ӣӣ Ққ Ӯӯ Ҳҳ Ҷҷ";analyzeFont()});
 
-let rankDemo=false;
-$("rank-files").addEventListener("change",()=>{rankDemo=false;$("rank-filename").textContent=$("rank-files").files.length+" candidate fonts"});
-function showRank(report){const box=$("rank-result");head(box,"RANKING REPORT",report.pass?"MATCH FOUND":"NO FULL MATCH",report.pass?"good":"bad");box.append(make("div","metric",String(report.full_matches)),make("p","muted",report.full_matches+" full matches of "+report.fonts.length+" candidates"));for(const r of report.fonts){const card=make("div","rank-card");if(r.error){card.append(make("strong","",r.filename),make("small","errors",r.error));}else{const top=make("div","row");top.append(make("strong","",r.filename),make("span","",r.coverage+"%"));const bar=make("div","rank-bar"),fill=make("span");fill.style.width=r.coverage+"%";bar.append(fill);card.append(top,bar,make("small","",r.present+" of "+r.required+" characters"+(r.pass?" · full match":" · "+r.missing.length+" missing")));}box.append(card)}box.append(make("p","small",report.limitations));download(box,report);}
+let rankDemo=null;
+$("rank-files").addEventListener("change",()=>{rankDemo=null;$("rank-filename").textContent=$("rank-files").files.length+" candidate fonts"});
+function showRank(report){const box=$("rank-result");head(box,"RANKING REPORT",report.pass?"MATCH FOUND":"NO FULL MATCH",report.pass?"good":"bad");box.append(make("div","metric",String(report.full_matches)),make("p","muted",report.full_matches+" full matches of "+report.fonts.length+" candidates"));for(const r of report.fonts){const card=make("div","rank-card");if(r.error){card.append(make("strong","",r.filename),make("small","errors",r.error));}else{const top=make("div","row");top.append(make("strong","",r.filename),make("span","",r.coverage+"%"));const bar=make("div","rank-bar"),fill=make("span");fill.style.width=r.coverage+"%";bar.append(fill);card.append(top,bar,make("small","",r.present+" of "+r.required+" characters"+(r.pass?" · full match":" · "+r.missing.length+" missing")));if(r.missing.length){const g=make("div","glyphs rank-glyphs");for(const c of r.missing.slice(0,18)){const chip=make("span","glyph",c.char);chip.title=c.codepoint;g.append(chip)}card.append(g)}}box.append(card)}box.append(make("p","small",report.limitations));download(box,report);}
 async function runRank(){const button=$("rank-run");button.disabled=true;try{
  const locales=[...document.querySelectorAll("#rank-languages input:checked")].map(x=>x.value),sample=$("rank-sample").value;
- let inputs=[];if(rankDemo){for(const [name,url] of [["Latin only (synthetic)","/demo.ttf"],["Latin + Tajik (synthetic)","/demo-multilingual.ttf"]]){const res=await fetch(url);if(!res.ok)throw new Error("Could not load sample");inputs.push({filename:name,buffer:await res.arrayBuffer()})}}
+ let inputs=[];if(rankDemo){const samples=rankDemo==="tajik"?[["Unbounded · original","/fonts/unbounded.ttf"],["Fira Sans · original","/fonts/fira-sans-regular.ttf"]]:[["Latin only (synthetic)","/demo.ttf"],["Latin + Tajik (synthetic)","/demo-multilingual.ttf"]];for(const [name,url] of samples){const res=await fetch(url);if(!res.ok)throw new Error("Could not load sample");inputs.push({filename:name,buffer:await res.arrayBuffer()})}}
  else{const files=[...$("rank-files").files];if(!files.length||files.length>20)throw new Error("Choose 1–20 fonts");if(files.some(f=>f.size>20*1024*1024)||files.reduce((sum,f)=>sum+f.size,0)>80*1024*1024)throw new Error("Limit: 20 MiB per font, 80 MiB total");for(const f of files)inputs.push({filename:f.name,buffer:await f.arrayBuffer()})}
  showRank(await rankFonts(inputs,locales,sample));
+ if(rankDemo==="tajik"){const b=$("rank-result"),provenance=make("p","small","Original Google Fonts files, SIL OFL 1.1. Results apply to these exact binaries. ");const link=make("a","source-link","Sources and licenses");link.href="/fonts/SOURCES.md";provenance.append(link);b.append(provenance);shareDemo(b,"tajik")}else if(rankDemo==="synthetic")shareDemo($("rank-result"),"synthetic");
 }catch(e){error($("rank-result"),e.message)}finally{button.disabled=false}}
 $("rank-run").addEventListener("click",runRank);
-$("rank-demo").addEventListener("click",()=>{rankDemo=true;$("rank-files").value="";$("rank-filename").textContent="2 synthetic candidate fonts";document.querySelectorAll("#rank-languages input").forEach(x=>x.checked=["en","tg"].includes(x.value));$("rank-sample").value="Ғғ Ӣӣ Ққ Ӯӯ Ҳҳ Ҷҷ";runRank()});
+$("rank-demo").addEventListener("click",()=>{rankDemo="synthetic";$("rank-files").value="";$("rank-filename").textContent="2 synthetic candidate fonts";document.querySelectorAll("#rank-languages input").forEach(x=>x.checked=["en","tg"].includes(x.value));$("rank-sample").value="Ғғ Ӣӣ Ққ Ӯӯ Ҳҳ Ҷҷ";runRank()});
+
+function shareDemo(box,id){
+ const row=make("div","share-demo");
+ const label=make("label","small","Preset link (no uploaded data)");
+ const input=make("input","share-url");input.type="url";input.readOnly=true;input.setAttribute("aria-label","Public demo link");
+ const url=new URL(location.pathname,location.origin);url.searchParams.set("demo",id);input.value=url.toString();
+ const copy=make("button","secondary","Copy link");copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(input.value);copy.textContent="Copied"}catch{input.focus();input.select();copy.textContent="Select and copy"}});
+ row.append(label,input,copy);box.append(row);
+}
+async function realTajikDemo(reveal=false){rankDemo="tajik";$("rank-files").value="";$("rank-filename").textContent="Unbounded + Fira Sans (original OFL fonts)";document.querySelectorAll("#rank-languages input").forEach(x=>x.checked=x.value==="tg");$("rank-sample").value="Ғғ Ӣӣ Ққ Ӯӯ Ҳҳ Ҷҷ";selectPanel("rank");await runRank();if(reveal)revealReport("rank")}
+$("rank-real").addEventListener("click",()=>realTajikDemo(false));
+async function translationCase(fixed=false){
+ selectPanel("locales");
+ $("reference").value=JSON.stringify({welcome:"Hello, {name}!"},null,2);
+ $("translation").value=JSON.stringify({welcome:fixed?"Салом, {name}!":"Салом, {{name}}!"},null,2);
+ await compare();shareDemo($("locale-result"),fixed?"translations-fixed":"translations");revealReport("locales");
+}
+function revealReport(panel){const target=matchMedia("(max-width: 800px)").matches?$(panel==="locales"?"locale-result":panel+"-result"):$(panel);target?.scrollIntoView({block:"start",behavior:"instant"})}
+const scenario=demoScenario(location.search);
+if(scenario==="tajik")realTajikDemo(true);
+else if(scenario==="translations"||scenario==="translations-fixed")translationCase(scenario==="translations-fixed");
+else if(scenario==="font"){selectPanel("fonts");$("font-demo").click()}
+else if(scenario==="synthetic"){selectPanel("rank");$("rank-demo").click()}

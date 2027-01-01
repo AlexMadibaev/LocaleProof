@@ -113,5 +113,11 @@ export async function rankFonts(inputs,locales,sample=""){
  }
  fonts.sort((a,b)=>Number("error" in a)-Number("error" in b)||(b.coverage??0)-(a.coverage??0)||a.filename.localeCompare(b.filename));
  const full_matches=fonts.filter(x=>x.pass).length;
- return {kind:"font-rank",fonts,full_matches,pass:full_matches>0,limitations:"Rankings compare uploaded files only. A full cmap match does not guarantee visual quality or shaping."};
+ return {kind:"font-rank",fonts,full_matches,pass:full_matches>0,limitations:"Rankings compare actual font files, including bundled examples. A full cmap match does not guarantee visual quality or shaping."};
+}
+
+// Public demo IDs only; no user text, filenames, or font data are serialized.
+export function demoScenario(search) {
+ const value = new URLSearchParams(search).get("demo");
+ return ["tajik","translations","translations-fixed","font","synthetic"].includes(value) ? value : null;
 }

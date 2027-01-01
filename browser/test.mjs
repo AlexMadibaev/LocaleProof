@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { chars, fontReport, localeReport, parseStrict } from "./core.mjs";
+import { chars, fontReport, localeReport, parseStrict, demoScenario } from "./core.mjs";
 const demo=await readFile(new URL("demo.ttf",import.meta.url));
 const font=demo.buffer.slice(demo.byteOffset,demo.byteOffset+demo.byteLength);
 test("Tajik, Russian and Kazakh alphabets",()=>{assert.equal(chars(["tg"]).size,70);assert.equal(chars(["kk"]).size,84);assert.equal(chars(["tg","ru","kk"]).size,92)});
@@ -33,4 +33,10 @@ test("placeholder delimiters are preserved in EN→TG translations",()=>{
   ]) assert.equal(localeReport({welcome:source},{welcome:translated}).pass,expected,source+" → "+translated);
   const issue=localeReport({welcome:"Hello, {name}!"},{welcome:"Салом, {{name}}!"}).issues[0];
   assert.deepEqual(issue.missing,{"{name}":1});assert.deepEqual(issue.extra,{"{{name}}":1});
+});
+
+test("public demo IDs are allowlisted",()=>{assert.equal(demoScenario("?demo=tajik"),"tajik");assert.equal(demoScenario("?demo=translations-fixed"),"translations-fixed");assert.equal(demoScenario("?demo=https://evil.example"),null);assert.equal(demoScenario("?demo=private-text"),null);assert.equal(demoScenario(""),null)});
+test("real OFL Tajik sample: Fira Sans covers all letters, Unbounded lacks six pairs",async()=>{
+ const {rankFonts}=await import("./core.mjs");const files=await Promise.all(["unbounded.ttf","fira-sans-regular.ttf"].map(async filename=>{const f=await readFile(new URL("fonts/"+filename,import.meta.url));return {filename,buffer:f.buffer.slice(f.byteOffset,f.byteOffset+f.byteLength)}}));
+ const r=await rankFonts(files,["tg"],"Ғғ Ӣӣ Ққ Ӯӯ Ҳҳ Ҷҷ");assert.equal(r.fonts[0].filename,"fira-sans-regular.ttf");assert.equal(r.fonts[0].coverage,100);assert.equal(r.fonts[1].coverage,82.86);assert.equal(r.fonts[1].missing.length,12);assert.deepEqual(new Set(r.fonts[1].missing.map(x=>x.char)),new Set([..."ҒғӢӣҚқӮӯҲҳҶҷ"]));
 });

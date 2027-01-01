@@ -48,6 +48,25 @@ jobs:
           reference: examples/placeholder-syntax/en.json
           translation: examples/placeholder-syntax/tg.json
           strict: 'true'
+  font-action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: deficient-font
+        uses: ./actions/font
+        continue-on-error: true
+        with:
+          font: browser/fonts/unbounded.ttf
+          locales: tg
+          sample: Ғғ Ӣӣ Ққ Ӯӯ Ҳҳ Ҷҷ
+      - name: Reject missing Tajik glyphs
+        if: steps.deficient-font.outcome != 'failure'
+        run: exit 1
+      - uses: ./actions/font
+        with:
+          font: browser/fonts/fira-sans-regular.ttf
+          locales: tg
+          sample: Ғғ Ӣӣ Ққ Ӯӯ Ҳҳ Ҷҷ
   package:
     runs-on: ubuntu-latest
     steps:

@@ -21,7 +21,7 @@ An offline-first, open-source preflight kit for multilingual websites and design
 Python 3.10+ on Windows, macOS or Linux. Install the latest public release from GitHub:
 
 ```sh
-python -m pip install git+https://github.com/AlexMadibaev/LocaleProof.git@v0.2.0
+python -m pip install git+https://github.com/AlexMadibaev/LocaleProof.git@v0.2.1
 localeproof --version
 ```
 
@@ -61,7 +61,7 @@ The actual page is loaded read-only in fresh isolated browser contexts. The heur
 
 ### CI integration
 
-Run checks on every pull request. The reusable action is available on the development branch; pin a reviewed commit for production.
+Run checks on every pull request. The reusable action is available from the v0.2.1 release; pin its reviewed commit for extra supply-chain assurance.
 
 ```yaml
 name: Localization check
@@ -73,7 +73,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: AlexMadibaev/LocaleProof@master
+      - uses: AlexMadibaev/LocaleProof@v0.2.1
         with:
           reference: locales/en.json
           translation: locales/tg.json

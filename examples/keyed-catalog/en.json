@@ -1,0 +1,4 @@
+[
+  {"id": "welcome", "translation": "Hello, {name}!", "description": "Greeting"},
+  {"id": "exit", "translation": "Exit", "description": "Button"}
+]

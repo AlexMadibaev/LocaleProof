@@ -53,6 +53,8 @@ The font check reads Unicode cmap metadata using fontTools (including WOFF2 when
 
 Translation check detects missing/extra keys, type changes, empty strings, common placeholders and potentially untranslated equal values. Nested objects and arrays are supported. Extra keys and identical text are warnings; `--strict` fails on warnings. Delimiter types such as `{name}`, `{{name}}` and `${name}` are distinguished; a changed delimiter is reported as a placeholder mismatch. Full ICU MessageFormat parsing is not included.
 
+For translation exports with unordered `id`/`translation` records, use the [keyed-catalog recipe](docs/keyed-catalogs.md) to normalize before comparing. Ordinary arrays retain their positional semantics.
+
 ### Optional website audit
 
 ```sh

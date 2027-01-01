@@ -4,3 +4,5 @@ recursive-include examples *.json
 recursive-include docs/media *.png *.jpg *.gif *.svg
 recursive-include actions *.yml
 include action.yml
+
+include docs/keyed-catalogs.md scripts/normalize_catalog.py

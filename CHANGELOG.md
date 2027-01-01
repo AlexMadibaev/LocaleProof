@@ -26,3 +26,7 @@
 - Add public share links for named demos; user files and text are never encoded in links.
 - Show exact missing glyphs in ranking report.
 - Add reusable font coverage GitHub Action and regression tests against both real fonts.
+
+## Unreleased
+- Add an explicit keyed-catalog normalization helper, usage recipe and synthetic tests for reordered translation records.
+- Keep positional comparison for regular arrays; refuse duplicate or missing record IDs and never overwrite source files.

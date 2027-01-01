@@ -1,0 +1,19 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { chars, fontReport, localeReport, parseStrict } from "./core.mjs";
+const demo=await readFile(new URL("demo.ttf",import.meta.url));
+const font=demo.buffer.slice(demo.byteOffset,demo.byteOffset+demo.byteLength);
+test("Tajik, Russian and Kazakh alphabets",()=>{assert.equal(chars(["tg"]).size,70);assert.equal(chars(["kk"]).size,84);assert.equal(chars(["tg","ru","kk"]).size,92)});
+test("earlier missing glyph issue",()=>{assert.deepEqual([...chars([],"и\u0304")],["ӣ"])});
+test("synthetic font: English passes, Tajik missing",async()=>{const r=await fontReport(font,"demo.ttf",["en","tg"]);assert.equal(r.present,52);assert.equal(r.missing.length,70);assert.equal(r.pass,false);assert(r.missing.some(c=>c.char==="Ӣ"))});
+test("sample text checks glyph 0 and astral char",async()=>{const r=await fontReport(font,"demo.ttf",[],"Aa𐀀");assert.equal(r.present,2);assert.equal(r.missing[0].codepoint,"U+10000")});
+test("rejects malformed font",async()=>{await assert.rejects(fontReport(new ArrayBuffer(12),"broken.ttf",["en"]))});
+test("localization keys, variables, arrays, and boolean types",()=>{const r=localeReport({n:{aa:"Hello {who}",bb:"Text",cc:"Same words"},arr:[1,2],"weird/key":"x"},{n:{aa:"Привет",cc:"Same words",extra:3},arr:[true],extra:true});assert.equal(r.errors,5);assert.equal(r.warnings,3);assert(r.issues.some(x=>x.path==="/weird~1key"))});
+test("duplicate keys including Unicode escapes",()=>{assert.throws(()=>parseStrict('{"x":1,"\\u0078":2}'),/Duplicate/);assert.deepEqual(parseStrict('{"a":[{"x":1},{"x":2}]}'),{a:[{x:1},{x:2}]})});
+test("prototype-like keys handled as ordinary properties",()=>{const r=localeReport(parseStrict('{"__proto__":"x"}'),{});assert.equal(r.issues[0].path,"/__proto__")});
+test("rank actual candidate fonts and handle invalid data",async()=>{
+ const {rankFonts}=await import('./core.mjs'), m=await readFile(new URL("demo-multilingual.ttf",import.meta.url));
+ const result=await rankFonts([{filename:"Latin",buffer:font},{filename:"Complete",buffer:m.buffer.slice(m.byteOffset,m.byteOffset+m.byteLength)},{filename:"Broken",buffer:new ArrayBuffer(3)}],["en","tg"]);
+ assert.equal(result.full_matches,1);assert.equal(result.fonts[0].filename,"Complete");assert.equal(result.fonts[0].coverage,100);assert(result.fonts[2].error);
+});

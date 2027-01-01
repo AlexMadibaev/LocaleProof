@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "localeproof"
+version = "0.2.0"
+description = "Offline-first font and localization preflight for multilingual products"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{name = "Madibaev's Graphic Studio"}]
+dependencies = ["fonttools[woff]>=4.50,<5"]
+
+[project.optional-dependencies]
+browser = ["playwright>=1.45,<2"]
+
+[project.scripts]
+localeproof = "localeproof.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+localeproof = ["web/*.html", "web/*.css", "web/*.js", "web/*.svg"]

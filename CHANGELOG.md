@@ -1,0 +1,12 @@
+# Changelog
+
+## 0.1.0 — initial MVP
+- Font cmap coverage for five locale profiles and exact sample text.
+- Nested JSON localization diff, placeholder and empty-value checks.
+- Local dashboard with JSON report download.
+- CLI, optional Playwright website heuristic, documentation and GitHub Actions tests.
+
+## 0.2 preview — browser dashboard
+- Client-side font parsing for TTF/OTF/WOFF and real synthetic demo.
+- Client-side strict JSON comparison and report downloads.
+- Added 8 JavaScript tests and CI browser-core job; private preview visually verified.

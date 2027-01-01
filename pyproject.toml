@@ -4,13 +4,20 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "localeproof"
-version = "0.2.0"
+version = "0.2.1"
 description = "Offline-first font and localization preflight for multilingual products"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 authors = [{name = "Madibaev's Graphic Studio"}]
 dependencies = ["fonttools[woff]>=4.50,<5"]
+
+keywords = ["localization", "unicode", "font", "i18n", "tajik", "kazakh"]
+
+[project.urls]
+Homepage = "https://localeproof-mgs-preview.alexandr-madibaev.chatgpt.site/"
+Repository = "https://github.com/AlexMadibaev/LocaleProof"
+Issues = "https://github.com/AlexMadibaev/LocaleProof/issues"
 
 [project.optional-dependencies]
 browser = ["playwright>=1.45,<2"]

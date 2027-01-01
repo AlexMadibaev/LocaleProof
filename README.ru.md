@@ -36,3 +36,10 @@ localeproof website https://example.com --widths 390 768 1440
 2. Расширить рекомендации из проверенных файлов и добавить каталог свободных шрифтов.
 3. Пройти ревью, создать публичный репозиторий с релизом и инструкциями.
 4. Собрать реальную обратную связь и фактические примеры использования; только потом подаваться в Codex for Open Source.
+
+
+## GitHub Actions
+
+Подключите проверку JSON-переводов в CI. Пример и параметры — в [английском README](README.md#ci-integration).
+
+[Посмотреть демонстрацию](https://localeproof-mgs-preview.alexandr-madibaev.chatgpt.site/) · [Сообщить об ошибке](https://github.com/AlexMadibaev/LocaleProof/issues/new/choose).

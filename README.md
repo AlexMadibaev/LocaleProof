@@ -1,14 +1,31 @@
 # LocaleProof · by MGS
 
+[![CI](https://github.com/AlexMadibaev/LocaleProof/actions/workflows/ci.yml/badge.svg)](https://github.com/AlexMadibaev/LocaleProof/actions/workflows/ci.yml) · [Русский](README.ru.md) · MIT
+
 An offline-first, open-source preflight kit for multilingual websites and design teams. Catch missing Unicode glyphs, broken localization keys, and common overflow issues before release.
 
-**Status:** v0.2.0 — public MVP. No adoption metrics or program acceptance are claimed.
+**Status:** public beta. Designed for designers and developers shipping in Central Asian languages.
+
+[**Try the free browser demo →**](https://localeproof-mgs-preview.alexandr-madibaev.chatgpt.site/) · [Report an issue →](https://github.com/AlexMadibaev/LocaleProof/issues/new/choose)
+
+![Actual LocaleProof demo: font coverage, font comparison, and translation checks](docs/media/demo.gif)
+
+**Why?** A font that supports Russian can still lack Tajik characters such as Ғғ, Ӣӣ, Ққ, Ӯӯ, Ҳҳ and Ҷҷ. Catch this before exporting a layout or releasing a website. The demo uses synthetic fonts, not third-party customer materials.
+
+[Font coverage](docs/media/font-coverage.jpg) · [Font comparison](docs/media/compare-fonts.jpg) · [Translation check](docs/media/translations.jpg)
 
 **Live app:** https://localeproof-mgs-preview.alexandr-madibaev.chatgpt.site
 
 ## Quick start
 
-Python 3.10+ on Windows, macOS or Linux.
+Python 3.10+ on Windows, macOS or Linux. Install the latest public release from GitHub:
+
+```sh
+python -m pip install git+https://github.com/AlexMadibaev/LocaleProof.git@v0.2.0
+localeproof --version
+```
+
+For development, clone the repository first:
 
 ```sh
 python -m venv .venv
@@ -44,10 +61,26 @@ The actual page is loaded read-only in fresh isolated browser contexts. The heur
 
 ### CI integration
 
+Run checks on every pull request. The reusable action is available on the development branch; pin a reviewed commit for production.
+
 ```yaml
-- run: python -m pip install -e .
-- run: localeproof locale locales/en.json locales/tg.json --strict
+name: Localization check
+on: [pull_request, push]
+permissions:
+  contents: read
+jobs:
+  localization:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: AlexMadibaev/LocaleProof@master
+        with:
+          reference: locales/en.json
+          translation: locales/tg.json
+          strict: 'true'
 ```
+
+Or install the released Python CLI and run it directly.
 
 Exit codes: 0 = pass; 1 = findings; 2 = invalid input or tool problem.
 

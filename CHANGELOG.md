@@ -10,3 +10,8 @@
 - Client-side font parsing for TTF/OTF/WOFF and real synthetic demo.
 - Client-side strict JSON comparison and report downloads.
 - Added 8 JavaScript tests and CI browser-core job; private preview visually verified.
+
+## 0.2.1
+- Reusable GitHub Actions localization check with strict mode.
+- Package build and validation workflow, installation metadata.
+- Actual browser screenshots, demo GIF, issue templates and clearer onboarding.

@@ -1,0 +1,28 @@
+name: Published Action smoke test
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/release-smoke.yml
+permissions:
+  contents: read
+jobs:
+  consumer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: broken
+        uses: AlexMadibaev/LocaleProof@v0.2.2
+        continue-on-error: true
+        with:
+          reference: examples/placeholder-syntax/en.json
+          translation: examples/placeholder-syntax/tg-broken.json
+          strict: 'true'
+      - name: Require failure on changed placeholder syntax
+        if: steps.broken.outcome != 'failure'
+        run: exit 1
+      - uses: AlexMadibaev/LocaleProof@v0.2.2
+        with:
+          reference: examples/placeholder-syntax/en.json
+          translation: examples/placeholder-syntax/tg.json
+          strict: 'true'

@@ -67,6 +67,11 @@ jobs:
           font: browser/fonts/fira-sans-regular.ttf
           locales: tg
           sample: Ғғ Ӣӣ Ққ Ӯӯ Ҳҳ Ҷҷ
+      - uses: ./actions/font
+        with:
+          font: browser/fonts/fira-sans-regular.ttf
+          locales: uz-2027
+          sample: Ğğ Öö Şş Çç ʼ
   package:
     runs-on: ubuntu-latest
     steps:

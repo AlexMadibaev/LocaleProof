@@ -56,6 +56,8 @@ localeproof rank First.ttf Second.ttf --locales tg ru --json
 
 The font check reads Unicode cmap metadata using fontTools (including WOFF2 when Brotli is installed). It reports each missing code point. The initial profiles: English, Russian, Tajik, Kazakh Cyrillic, Uzbek Latin. Alphabet profiles are not complete orthography, glyph shaping, or visual-quality certification. Use exact sample text to validate punctuation or special characters.
 
+**Uzbek 2027 preview (master source):** use the opt-in `uz-2027` profile to check 57 code points, including Ğğ, Öö, Şş and Çç. The alphabet revision in [Law O‘RQ-1184, article 1](https://www.lex.uz/docs/8548754) is scheduled to enter into force on 22 April 2027. Existing `uz` remains the original broad 54-code-point profile; select both for mixed legacy/new material or add exact sample text. This checks cmap coverage, not spelling or legal compliance. The pinned v0.3.0 release is unchanged; the new option requires the development source.
+
 Translation check detects missing/extra keys, type changes, empty strings, common placeholders and potentially untranslated equal values. Nested objects and arrays are supported. Extra keys and identical text are warnings; `--strict` fails on warnings. Delimiter types such as `{name}`, `{{name}}` and `${name}` are distinguished; a changed delimiter is reported as a placeholder mismatch. Full ICU MessageFormat parsing is not included.
 
 For translation exports with unordered `id`/`translation` records, use the [keyed-catalog recipe](docs/keyed-catalogs.md) to normalize before comparing. Ordinary arrays retain their positional semantics.

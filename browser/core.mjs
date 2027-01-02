@@ -1,6 +1,6 @@
 const LATIN="ABCDEFGHIJKLMNOPQRSTUVWXYZ",RU="АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ";
-export const alphabets={en:LATIN,ru:RU,tg:"АБВГҒДЕЁЖЗИӢЙКҚЛМНОПРСТУӮФХҲЧҶШЪЭЮЯ",kk:RU+"ӘҒҚҢӨҰҮҺІ",uz:LATIN+"ʻʼ"};
-const names={en:"English",ru:"Russian",tg:"Tajik",kk:"Kazakh (Cyrillic)",uz:"Uzbek (Latin)"};
+export const alphabets={en:LATIN,ru:RU,tg:"АБВГҒДЕЁЖЗИӢЙКҚЛМНОПРСТУӮФХҲЧҶШЪЭЮЯ",kk:RU+"ӘҒҚҢӨҰҮҺІ",uz:LATIN+"ʻʼ","uz-2027":"ABDEFGĞHIJKLMNOÖPQRSŞÇTUVXYZʼ"};
+const names={en:"English",ru:"Russian",tg:"Tajik",kk:"Kazakh (Cyrillic)",uz:"Uzbek (Latin)","uz-2027":"Uzbek (2027 alphabet preview)"};
 const MAX=20*1024*1024;
 export function chars(locales,sample=""){const set=new Set;for(const lang of locales){if(!Object.hasOwn(alphabets,lang))throw Error("Unknown language");for(const c of alphabets[lang]+alphabets[lang].toLowerCase())set.add(c)}for(const c of sample.normalize("NFC"))if(!/\s|\p{C}/u.test(c))set.add(c);return set}
 function tag(d,offset){return String.fromCharCode(d.getUint8(offset),d.getUint8(offset+1),d.getUint8(offset+2),d.getUint8(offset+3))}

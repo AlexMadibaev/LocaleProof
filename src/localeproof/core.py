@@ -16,8 +16,10 @@ ALPHABETS = {
     "tg": "АБВГҒДЕЁЖЗИӢЙКҚЛМНОПРСТУӮФХҲЧҶШЪЭЮЯ",
     "kk": RUSSIAN + "ӘҒҚҢӨҰҮҺІ",
     "uz": LATIN + "ʻʼ",
+    # Opt-in preview of the alphabet in Law O‘RQ-1184 (effective 2027-04-22).
+    "uz-2027": "ABDEFGĞHIJKLMNOÖPQRSŞÇTUVXYZʼ",
 }
-LABELS = {"en":"English","ru":"Russian","tg":"Tajik","kk":"Kazakh (Cyrillic)","uz":"Uzbek (Latin)"}
+LABELS = {"en":"English","ru":"Russian","tg":"Tajik","kk":"Kazakh (Cyrillic)","uz":"Uzbek (Latin)","uz-2027":"Uzbek (2027 alphabet preview)"}
 MAX_FONT_BYTES = 20 * 1024 * 1024
 
 def required_chars(locales: list[str] | tuple[str,...], sample: str = "") -> set[str]:

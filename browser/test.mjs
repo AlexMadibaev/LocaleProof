@@ -40,3 +40,32 @@ test("real OFL Tajik sample: Fira Sans covers all letters, Unbounded lacks six p
  const {rankFonts}=await import("./core.mjs");const files=await Promise.all(["unbounded.ttf","fira-sans-regular.ttf"].map(async filename=>{const f=await readFile(new URL("fonts/"+filename,import.meta.url));return {filename,buffer:f.buffer.slice(f.byteOffset,f.byteOffset+f.byteLength)}}));
  const r=await rankFonts(files,["tg"],"Ғғ Ӣӣ Ққ Ӯӯ Ҳҳ Ҷҷ");assert.equal(r.fonts[0].filename,"fira-sans-regular.ttf");assert.equal(r.fonts[0].coverage,100);assert.equal(r.fonts[1].coverage,82.86);assert.equal(r.fonts[1].missing.length,12);assert.deepEqual(new Set(r.fonts[1].missing.map(x=>x.char)),new Set([..."ҒғӢӣҚқӮӯҲҳҶҷ"]));
 });
+
+// Minimal synthetic sfnt with a format-12 Unicode cmap for parser regression tests.
+function syntheticCmap(glyphs){
+ const cps=[...new Set([...glyphs].map(c=>c.codePointAt(0)))].sort((a,b)=>a-b);
+ const n=cps.length,offset=28,len=12+16+12*n,buf=new ArrayBuffer(offset+len),d=new DataView(buf);
+ d.setUint32(0,0x00010000);d.setUint16(4,1);d.setUint32(12,0x636d6170);
+ d.setUint32(20,offset);d.setUint32(24,len);
+ d.setUint16(offset+2,1);d.setUint16(offset+4,3);d.setUint16(offset+6,10);d.setUint32(offset+8,12);
+ const f=offset+12;d.setUint16(f,12);d.setUint32(f+4,16+12*n);d.setUint32(f+12,n);
+ cps.forEach((c,i)=>{const p=f+16+12*i;d.setUint32(p,c);d.setUint32(p+4,c);d.setUint32(p+8,i+1)});
+ return buf;
+}
+test("Uzbek 2027 preview is opt-in and reports the eight new letters",async()=>{
+ const legacy=new Set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzʻʼ"), revised=chars(["uz-2027"]);
+ assert.deepEqual(chars(["uz"]),legacy);assert.equal(revised.size,57);
+ assert.deepEqual(new Set([...revised].filter(x=>!legacy.has(x))),new Set("ĞğÖöŞşÇç"));
+ assert.deepEqual(new Set([...legacy].filter(x=>!revised.has(x))),new Set("CcWwʻ"));
+ const old=syntheticCmap(legacy);
+ assert.equal((await fontReport(old,"old.ttf",["uz"])).pass,true);
+ const r=await fontReport(old,"old.ttf",["uz-2027"]);
+ assert.deepEqual([r.present,r.required,r.pass],[49,57,false]);
+ assert.deepEqual(new Set(r.missing.map(x=>x.char)),new Set("ĞğÖöŞşÇç"));
+ assert.equal((await fontReport(syntheticCmap(revised),"new.ttf",["uz-2027"])).pass,true);
+ assert.deepEqual(chars([],"O\u0308 G\u0306 S\u0327 C\u0327"),new Set("ÖĞŞÇ"));
+ assert.deepEqual(chars(["uz-2027"],"CcWwʻ"),new Set([...legacy,...revised]));
+ const html=await readFile(new URL("index.html",import.meta.url),"utf8");
+ assert.equal((html.match(/value="uz-2027"/g)||[]).length,2);
+ assert(!html.includes('value="uz-2027" checked'));
+});

@@ -8,7 +8,7 @@ inputs:
     description: Font file path, relative to the checked-out repository
     required: true
   locales:
-    description: Space-separated language profiles (tg ru en kk uz)
+    description: Space-separated language profiles (tg ru en kk uz uz-2027)
     default: tg
   sample:
     description: Additional exact text to check against the font
@@ -32,6 +32,6 @@ runs:
         read -r -a locales <<< "$LP_LOCALES"
         if [ "${#locales[@]}" -eq 0 ]; then echo "At least one language profile is required" >&2; exit 2; fi
         for lang in "${locales[@]}"; do
-          case "$lang" in tg|ru|en|kk|uz) ;; *) echo "Unknown language profile" >&2; exit 2 ;; esac
+          case "$lang" in tg|ru|en|kk|uz|uz-2027) ;; *) echo "Unknown language profile" >&2; exit 2 ;; esac
         done
         localeproof font --locales "${locales[@]}" --text="$LP_SAMPLE" --json -- "$LP_FONT"

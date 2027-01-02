@@ -21,6 +21,14 @@ class Server(unittest.TestCase):
         with urlopen(self.url) as r: self.assertIn(b"LocaleProof",r.read());self.assertIsNotNone(r.headers["Content-Security-Policy"])
     def test_locale(self): self.assertFalse(self.post("/api/locale",{"reference":'{"a":"a"}',"translation":"{}"})["pass"])
     def test_font(self): self.assertTrue(self.post("/api/font",{"data":base64.b64encode(build_font("Aa")).decode(),"sample":"Aa","locales":[]})["pass"])
+    def test_uzbek_2027_dashboard(self):
+        with urlopen(self.url) as r:
+            page=r.read().decode()
+            self.assertIn('value="uz-2027"',page)
+            self.assertNotIn('value="uz-2027" checked',page)
+        old=build_font("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzʻʼ")
+        report=self.post("/api/font",{"data":base64.b64encode(old).decode(),"locales":["uz-2027"]})
+        self.assertEqual((report["present"],report["required"],report["pass"]),(49,57,False))
     def test_bad_origin(self):
         with self.assertRaises(HTTPError) as e:self.post("/api/locale",{},{"Origin":"https://evil.example"})
         self.assertEqual(e.exception.code,403)

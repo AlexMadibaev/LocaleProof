@@ -22,14 +22,17 @@ An offline-first, open-source preflight kit for multilingual websites and design
 
 ## Quick start
 
-Python 3.10+ on Windows, macOS or Linux. Install the latest public release from GitHub:
+For designers, the [browser demo](https://localeproof-mgs-preview.alexandr-madibaev.chatgpt.site/) needs no installation. For the CLI and local dashboard, use Python 3.10+ on Windows, macOS or Linux. Install the published wheel directly (no Git required; internet is needed for dependencies):
 
 ```sh
-python -m pip install git+https://github.com/AlexMadibaev/LocaleProof.git@v0.3.0
+python -m pip install https://github.com/AlexMadibaev/LocaleProof/releases/download/v0.3.0/localeproof-0.3.0-py3-none-any.whl
 localeproof --version
+localeproof serve
 ```
 
-For development, clone the repository first:
+The [release assets](https://github.com/AlexMadibaev/LocaleProof/releases/tag/v0.3.0) also include the source distribution. Both packages were built by CI on the tagged commit; the wheel was smoke-tested on Linux Python 3.13 without Git on PATH.
+
+For development and the bundled examples, clone the repository or extract the source archive first:
 
 ```sh
 python -m venv .venv

@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: broken
-        uses: AlexMadibaev/LocaleProof@v0.2.2
+        uses: AlexMadibaev/LocaleProof@5aaa0e2b27f6e25595fa414448a077fb35e06630 # v0.3.0
         continue-on-error: true
         with:
           reference: examples/placeholder-syntax/en.json
@@ -21,8 +21,24 @@ jobs:
       - name: Require failure on changed placeholder syntax
         if: steps.broken.outcome != 'failure'
         run: exit 1
-      - uses: AlexMadibaev/LocaleProof@v0.2.2
+      - uses: AlexMadibaev/LocaleProof@5aaa0e2b27f6e25595fa414448a077fb35e06630 # v0.3.0
         with:
           reference: examples/placeholder-syntax/en.json
           translation: examples/placeholder-syntax/tg.json
           strict: 'true'
+
+      - id: missing-glyphs
+        uses: AlexMadibaev/LocaleProof/actions/font@5aaa0e2b27f6e25595fa414448a077fb35e06630 # v0.3.0
+        continue-on-error: true
+        with:
+          font: browser/fonts/unbounded.ttf
+          locales: tg
+          sample: Ғғ Ӣӣ Ққ Ӯӯ Ҳҳ Ҷҷ
+      - name: Require failure on missing Tajik glyphs
+        if: steps.missing-glyphs.outcome != 'failure'
+        run: exit 1
+      - uses: AlexMadibaev/LocaleProof/actions/font@5aaa0e2b27f6e25595fa414448a077fb35e06630 # v0.3.0
+        with:
+          font: browser/fonts/fira-sans-regular.ttf
+          locales: tg
+          sample: Ғғ Ӣӣ Ққ Ӯӯ Ҳҳ Ҷҷ

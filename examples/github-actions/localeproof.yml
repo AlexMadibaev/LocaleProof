@@ -1,0 +1,28 @@
+# Copy to .github/workflows/localeproof.yml in YOUR repository.
+# Change these three project paths to actual version-controlled files.
+name: Localization preflight
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+permissions:
+  contents: read
+jobs:
+  translations:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: AlexMadibaev/LocaleProof@5aaa0e2b27f6e25595fa414448a077fb35e06630 # v0.3.0
+        with:
+          reference: locales/en.json
+          translation: locales/tg.json
+          strict: 'true'
+  font:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: AlexMadibaev/LocaleProof/actions/font@5aaa0e2b27f6e25595fa414448a077fb35e06630 # v0.3.0
+        with:
+          font: assets/fonts/Brand.ttf
+          locales: tg
+          sample: Ғғ Ӣӣ Ққ Ӯӯ Ҳҳ Ҷҷ

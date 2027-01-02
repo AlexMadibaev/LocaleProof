@@ -4,6 +4,10 @@
 
 ## Быстрый старт
 
+[Первый тест за минуту (EN)](docs/first-check.md) · [Готовый шаблон GitHub Actions](examples/github-actions/localeproof.yml).
+
+Для дизайнеров: откройте [сравнение шрифтов](https://localeproof-mgs-preview.alexandr-madibaev.chatgpt.site/?demo=tajik), снимите выбор алфавита, если нужны только символы вашей надписи, вставьте текст и снова нажмите Compare fonts. Проверьте затем реальный рендер в редакторе. Для разработчиков: [ошибка в переменной](https://localeproof-mgs-preview.alexandr-madibaev.chatgpt.site/?demo=translations) и [исправленный перевод](https://localeproof-mgs-preview.alexandr-madibaev.chatgpt.site/?demo=translations-fixed).
+
 [Версия в браузере](https://localeproof-mgs-preview.alexandr-madibaev.chatgpt.site/) работает без установки. Для командной строки и локальной панели установите Python 3.10+ и пакет напрямую, Git не требуется; для зависимостей нужен интернет.
 
 ```powershell

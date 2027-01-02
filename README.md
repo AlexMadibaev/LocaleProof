@@ -20,6 +20,8 @@ An offline-first, open-source preflight kit for multilingual websites and design
 
 **Live app:** https://localeproof-mgs-preview.alexandr-madibaev.chatgpt.site
 
+[**First check in about a minute**](docs/first-check.md) · [Copy the GitHub Actions template](examples/github-actions/localeproof.yml)
+
 ## Quick start
 
 For designers, the [browser demo](https://localeproof-mgs-preview.alexandr-madibaev.chatgpt.site/) needs no installation. For the CLI and local dashboard, use Python 3.10+ on Windows, macOS or Linux. Install the published wheel directly (no Git required; internet is needed for dependencies):

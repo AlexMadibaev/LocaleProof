@@ -6,3 +6,5 @@ recursive-include actions *.yml
 include action.yml
 
 include docs/keyed-catalogs.md scripts/normalize_catalog.py
+
+include docs/first-check.md examples/github-actions/localeproof.yml
